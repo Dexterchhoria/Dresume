@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "buildCommand": "node -e \"require('node:fs').mkdirSync('public', { recursive: true })\"",
+  "buildCommand": "node -e \"const fs = require('node:fs'); fs.mkdirSync('public', { recursive: true }); fs.writeFileSync('public/robots.txt', 'User-agent: *\\nDisallow: /\\n')\"",
   "outputDirectory": "public",
   "functions": {
     "api/gateway.mjs": {
