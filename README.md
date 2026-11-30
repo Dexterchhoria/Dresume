@@ -20,7 +20,7 @@ The editor preserves pasted text and reports its length. Tailoring accepts up to
 
 ## Vercel
 
-The Vercel project serves the app behind an HTTP sign-in. Configure `GEMINI_API_KEY`, `DRESUME_ACCESS_PASSWORD`, and optionally `DRESUME_TEMPLATE_BASE64` as server-side production environment variables. The login username is `resume`. Set the optional template variable to the Base64 encoding of your LaTeX file to use it as the default for signed-in visitors. The repository can keep a sample template while the production template remains private.
+Enable Vercel Authentication and set `DRESUME_PROTECTED_HOST` to a stable alias covered by Deployment Protection. The app redirects home page visits on the public production domain to that alias and serves private routes only there. Configure `GEMINI_API_KEY` and optionally `DRESUME_TEMPLATE_BASE64` as sensitive production environment variables. Set the template variable to the Base64 encoding of your LaTeX file to use it as the default for signed-in visitors.
 
 **Tailor with Gemini** sends the job description, skills, and editable resume entries to Gemini to produce one tailored resume and one matching cover letter. Open the **Cover letter** tab to copy the letter, download it as text, or print it to PDF. Review both documents before applying. The private hosted app gets its key from the Sites secret `GEMINI_API_KEY`. **Use keyword matching** works without a key and produces a resume.
 

@@ -1,4 +1,3 @@
-import { createHash, timingSafeEqual } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { Readable } from 'node:stream';
 import { fetchPublicLink } from '../node-link.mjs';
@@ -16,28 +15,26 @@ const types = {
   'resume.mjs': 'text/javascript',
 };
 
-function authorized(header, password) {
-  if (!header?.startsWith('Basic ') || header.length > 2048) return false;
-  const credentials = Buffer.from(header.slice(6), 'base64').toString('utf8');
-  const hash = text => createHash('sha256').update(text).digest();
-  return timingSafeEqual(hash(credentials), hash('resume:' + password));
-}
-
 export default async function gateway(req, res) {
   res.setHeader('Cache-Control', 'private, no-store');
   res.setHeader('X-Content-Type-Options', 'nosniff');
-  const password = process.env.DRESUME_ACCESS_PASSWORD;
-  if (!password) {
+  const protectedHost = process.env.DRESUME_PROTECTED_HOST?.trim();
+  if (!protectedHost || !/^[a-z0-9-]+\.vercel\.app$/.test(protectedHost)) {
     res.statusCode = 503;
     return res.end('Dynamic Resume is waiting for its server access configuration.');
   }
-  if (!authorized(req.headers.authorization, password)) {
-    res.statusCode = 401;
-    res.setHeader('WWW-Authenticate', 'Basic realm="Dynamic Resume", charset="UTF-8"');
-    return res.end('Sign in to Dynamic Resume.');
-  }
   try {
     const url = new URL(req.url, 'https://' + req.headers.host);
+    // Only the verified Vercel Authentication alias can serve private app data.
+    if (req.headers.host !== protectedHost) {
+      if (['GET', 'HEAD'].includes(req.method) && ['/', '/index.html'].includes(url.pathname)) {
+        res.statusCode = 307;
+        res.setHeader('Location', 'https://' + protectedHost + '/');
+        return res.end();
+      }
+      res.statusCode = 404;
+      return res.end('Open Dynamic Resume from its home page.');
+    }
     const route = url.searchParams.get('asset') ?? (url.pathname.slice(1) || 'index.html');
     if (route === 'tailor' || route === 'import-job') {
       const hasBody = req.method !== 'GET' && req.method !== 'HEAD';
