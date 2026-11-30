@@ -1,0 +1,7 @@
+{
+  "name": "dresume",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "22.x" },
+  "scripts": { "start": "node serve.mjs" }
+}

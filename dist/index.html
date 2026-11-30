@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Turn a job description and your LaTeX resume into a tailored, ATS-friendly application.">
+  <title>Dynamic Resume</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button id="brand" class="brand" type="button" aria-label="Dynamic Resume history" aria-expanded="false" aria-controls="history-panel"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>Dynamic Resume</button>
+      <span class="private"><span></span> Files read on your device</span>
+    </div>
+  </header>
+  <main>
+    <section id="history-panel" class="history-panel" aria-labelledby="history-title" hidden>
+      <div class="history-heading">
+        <div>
+          <h1 id="history-title" tabindex="-1">History</h1>
+          <p>Generated resumes and cover letters saved on this device.</p>
+        </div>
+        <button id="back-to-editor" type="button" class="secondary">Back to editor</button>
+      </div>
+      <p id="history-status" class="status" role="status"></p>
+      <ul id="history-list" class="history-list"></ul>
+    </section>
+    <div id="editor">
+    <div class="intro">
+      <h1>Tailor your resume<span>.</span></h1>
+      <p>Add a job description to bring your most relevant skills and experience forward.</p>
+    </div>
+    <div class="workspace">
+      <div class="inputs">
+        <section class="card" aria-labelledby="jd-title">
+          <div class="card-top"><h2 id="jd-title">Job description</h2><button id="sample" class="text-button" type="button">Use sample JD</button></div>
+          <form id="job-link-form" class="job-link">
+            <label for="job-link">Public JD link</label>
+            <div><input id="job-link" type="url" placeholder="https://company.com/careers/…" inputmode="url" required>
+              <button class="secondary" type="submit">Import link</button></div>
+          </form>
+          <div id="drop" class="drop">
+            <label for="jd-file">
+              <span class="upload-icon" aria-hidden="true">↑</span>
+              <span><strong>Upload a file</strong> or drag and drop <small>PDF, DOCX, TXT, HTML, Markdown, or image · up to 20 MB</small></span>
+            </label>
+            <input type="file" id="jd-file" class="file-input" multiple accept=".pdf,.docx,.txt,.md,.markdown,.html,.htm,.csv,.json,.xml,.png,.jpg,.jpeg,.webp,.bmp,.gif,image/png,image/jpeg,image/webp,image/bmp,image/gif">
+          </div>
+          <div class="divider">or paste the text</div>
+          <label class="visually-hidden" for="jd">Job description text</label>
+          <textarea id="jd" rows="7" aria-describedby="jd-help jd-size" placeholder="Paste a job description, including the requirements and responsibilities…"></textarea>
+          <p id="jd-help" class="status">Add up to 10 JDs. Upload multiple files, or separate pasted JDs with a line containing <code>---</code>.</p>
+          <p id="jd-size" class="status"></p>
+          <button id="add-jd" class="text-button" type="button">+ Add another JD</button>
+          <p id="import-status" class="status" role="status"></p>
+          <button id="gemini-settings" class="text-button" type="button" hidden>Gemini settings</button>
+          <p class="status">Each eligible JD gets one resume and cover letter. Jobs listing more than 1 year of experience are skipped, including typical or preferred experience.</p>
+          <button id="tailor-ai" class="primary" type="button" disabled>Tailor with Gemini <span aria-hidden="true">→</span></button>
+          <button id="tailor" class="text-button" type="button" disabled>Use keyword matching</button>
+          <p id="action-status" class="status" role="status"></p>
+          <p id="history-save-status" class="status" role="status"></p>
+        </section>
+        <section class="card template" aria-labelledby="template-title">
+          <div class="card-top">
+            <div><h2 id="template-title">LaTeX template</h2><p id="template-name">Loading your template…</p></div>
+            <button id="edit-template" class="secondary" type="button" aria-expanded="false" aria-controls="template-editor">Edit template</button>
+          </div>
+          <div id="template-editor" hidden>
+            <label class="visually-hidden" for="latex-input">Base LaTeX source</label>
+            <textarea id="latex-input" rows="8" spellcheck="false" aria-label="Base LaTeX source"></textarea>
+            <div class="template-actions">
+              <label class="secondary upload-template" for="tex-file">Load .tex</label>
+              <input id="tex-file" class="file-input" type="file" accept=".tex,.txt">
+              <button id="save-template" class="primary" type="button">Use this template</button>
+              <button id="reset-template" class="text-button" type="button">Restore default</button>
+            </div>
+          </div>
+          <p id="template-status" class="status" role="status"></p>
+        </section>
+      </div>
+      <div class="results">
+      <section id="batch-panel" class="card batch-panel" aria-labelledby="batch-title" hidden>
+        <h2 id="batch-title">Job results</h2>
+        <ul id="batch-results" class="batch-results" aria-live="polite"></ul>
+      </section>
+      <section id="application-output" class="card output" aria-labelledby="output-title">
+        <div class="card-top"><h2 id="output-title" tabindex="-1">Application output</h2><span id="mode" class="mode">Base template</span></div>
+        <div id="analysis" hidden>
+          <div class="match-summary"><strong id="coverage">—</strong><div><h3>Keyword coverage</h3><p id="exact"></p></div></div>
+          <details class="keywords" id="keyword-details">
+            <summary>View matched terms and gaps</summary>
+            <h4>Matched terms</h4><div id="matched" class="chips"></div>
+            <h4>Gaps to review</h4><div id="gaps" class="chips gaps"></div>
+          </details>
+        </div>
+        <div class="toolbar">
+          <div class="view-toggle" role="group" aria-label="Output view">
+            <button id="show-preview" type="button" aria-pressed="true">Preview</button>
+            <button id="show-latex" type="button" aria-pressed="false">LaTeX</button>
+            <button id="show-cover-letter" type="button" aria-pressed="false" hidden>Cover letter</button>
+          </div>
+          <button id="copy" class="text-button" type="button" disabled>Copy LaTeX</button>
+        </div>
+        <div id="preview" class="preview" aria-label="Resume preview"></div>
+        <pre id="latex-view" class="latex-view" tabindex="0" hidden></pre>
+        <div id="cover-letter-view" class="preview" aria-label="Cover letter preview" hidden>
+          <article id="cover-letter-text" class="paper cover-letter" tabindex="0"></article>
+        </div>
+        <div id="resume-exports" class="exports">
+          <button id="print" class="secondary" type="button" disabled>Print / Save PDF</button>
+          <button id="download" class="primary" type="button" disabled>Download .tex <span aria-hidden="true">↓</span></button>
+        </div>
+        <p id="latex-note" class="status">Compile the downloaded .tex for the original LaTeX layout. The browser PDF uses the preview layout.</p>
+        <div id="cover-letter-exports" class="exports" hidden>
+          <button id="print-cover-letter" class="secondary" type="button">Print / Save PDF</button>
+          <button id="download-cover-letter" class="primary" type="button">Download .txt <span aria-hidden="true">↓</span></button>
+        </div>
+        <p id="output-status" class="status" role="status"></p>
+      </section>
+      </div>
+    </div>
+    </div>
+  </main>
+  <script type="module" src="app.mjs"></script>
+</body>
+</html>

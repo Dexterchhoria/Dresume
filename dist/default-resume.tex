@@ -1,0 +1,29 @@
+\documentclass[letterpaper,10pt]{article}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\newcommand{\resumeItemWithoutTitle}[1]{\item #1}
+\newcommand{\resumeSubheading}[4]{\item \textbf{#1}\hfill #2\\\textit{#3}\hfill #4}
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=*,label={}]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
+\newcommand{\resumeItemListStart}{\begin{itemize}[leftmargin=*]}
+\newcommand{\resumeItemListEnd}{\end{itemize}}
+\begin{document}
+\begin{center}
+{\Huge \textbf{Sample Candidate}}
+\end{center}
+\section{Summary}
+\resumeSubHeadingListStart
+\resumeItemWithoutTitle{Software developer with experience building web applications.}
+\resumeSubHeadingListEnd
+\section{Experience}
+\resumeSubHeadingListStart
+\resumeSubheading{Example Organization}{}{Software Engineering Intern}{}
+\resumeItemListStart
+\resumeItemWithoutTitle{Built and tested REST APIs using \textbf{Java and SQL}.}
+\resumeItemListEnd
+\resumeSubHeadingListEnd
+\section{Technical Skills}
+\resumeSubHeadingListStart
+\resumeItemWithoutTitle{\textbf{Languages:} Java, SQL}
+\resumeSubHeadingListEnd
+\end{document}
